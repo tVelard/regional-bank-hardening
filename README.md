@@ -1,81 +1,58 @@
-# Groupe 1 – Projet 04 : Banque Locale du Centre
+# Regional bank hardening: risk analysis & OpenStack mock-ups
 
-## Contexte
+Security assessment of a fictional regional bank (35 branches, 230 employees): risk analysis, then OpenStack mock-ups of the current and the hardened architecture, presented to a panel of auditors.
 
-Ce dépôt contient les travaux du **Groupe 1** dans le cadre du **Projet 04 – Sécurisation du SI d'une banque régionale**.
+Télécom Paris, Project 04, Group 1.
 
-La société fictive est la **Banque Locale du Centre** : une institution bancaire régionale de 35 agences et 230 collaborateurs, dont le SI présente plusieurs vulnérabilités critiques (VPN obsolète sans MFA, absence de SIEM, postes sans EDR, logs incomplets, risque de propagation de ransomware entre agences).
-
----
-
-## Démarche
+## Approach
 
 ```mermaid
 flowchart LR
-    C["Cahier des charges<br/>Banque Locale du Centre"] --> A["Analyse de risque<br/>actifs, menaces, ANSSI"]
-    A --> V1["Maquette v1 OpenStack<br/>architecture actuelle"]
-    A --> V2["Maquette v2 OpenStack<br/>architecture corrigée"]
-    V1 --> P["Présentation<br/>aux auditeurs"]
+    C["Specifications<br/>Banque Locale du Centre"] --> A["Risk analysis<br/>assets, threats, ANSSI rules"]
+    A --> V1["OpenStack mock-up v1<br/>current architecture"]
+    A --> V2["OpenStack mock-up v2<br/>hardened architecture"]
+    V1 --> P["Presentation<br/>to auditors"]
     V2 --> P
 ```
 
-## Objectifs du projet
+1. **Risk analysis**: critical assets, threats and vulnerabilities, likelihood and impact, residual risk map, corrective measures based on the relevant ANSSI hygiene rules.
+2. **Mock-up v1**: the current architecture, deployed on OpenStack.
+3. **Mock-up v2**: the corrected architecture with the countermeasures (network segmentation, VPN with MFA, SIEM, EDR, IDS/IPS…).
+4. **Presentation** to the auditors: method, technical choices, demo of both mock-ups, security benefits.
 
-### 1. Analyse de risque
-Réaliser une analyse de risque conforme à la méthodologie vue en cours, couvrant :
-- Identification des actifs critiques
-- Recensement des menaces et vulnérabilités
-- Évaluation de la vraisemblance et de l'impact
-- Cartographie des risques résiduels
-- Préconisations de mesures correctives (en s'appuyant notamment sur les règles d'hygiène ANSSI pertinentes)
+## Repository layout
 
-### 2. Maquette d'architecture (OpenStack)
-- **Maquette v1** : architecture actuelle de l'entreprise, représentée dans le fichier [architecture_reseau_35agences_v3.svg](architecture_reseau_35agences_v3.svg), à déployer sur OpenStack.
-- **Maquette v2** : architecture corrigée intégrant les contre-mesures identifiées lors de l'analyse de risque (segmentation renforcée, VPN avec MFA, SIEM, EDR, IDS/IPS, etc.).
-
-### 3. Présentation aux auditeurs
-Présenter l'ensemble des travaux de façon convaincante devant un jury d'auditeurs : démarche d'analyse, justification des choix techniques, démonstration des maquettes et bénéfices sécurité obtenus.
-
----
-
-## Contenu du dépôt
-
-| Fichier | Description |
+| Path | Content |
 |---|---|
-| `architecture_reseau_35agences_v3.svg` | Maquette v1 – architecture actuelle (à déployer sur OpenStack) |
-| `analyse_risque_banque.xlsx` | Analyse de risque (actifs, menaces, vraisemblance, impact) |
-| `README.md` | Ce fichier |
+| `risk-analysis/risk-analysis-bank.xlsx` | Risk analysis (assets, threats, likelihood, impact) |
+| `architecture/v1-current-network-35-branches.svg` | Current network architecture (mock-up v1) |
 
-> Les livrables de l'analyse de risque et la maquette v2 corrigée seront ajoutés au dépôt au fur et à mesure de l'avancement des travaux.
+> Work in progress: mock-up v2 and the final deliverables will be added as the project moves forward.
 
----
+## Current architecture (mock-up v1)
 
-## Architecture actuelle (maquette v1)
-
-![Architecture réseau actuelle – 35 agences](architecture_reseau_35agences_v3.svg)
+![Current network architecture – 35 branches](architecture/v1-current-network-35-branches.svg)
 
 ```mermaid
 flowchart LR
-    subgraph AG["35 agences (structure identique)"]
-        P1["Postes conseillers / clients<br/>antivirus classique, pas d'EDR"]
-        S1["Serveur local<br/>logs incomplets"]
+    subgraph AG["35 branches (identical layout)"]
+        P1["Advisor / customer workstations<br/>legacy antivirus, no EDR"]
+        S1["Local server<br/>incomplete logs"]
     end
-    AG -->|"35 tunnels VPN SSL<br/>obsolètes, sans MFA"| VPN
-    subgraph SIEGE["Siège — SI central (pas de SIEM)"]
-        VPN["Concentrateur VPN"] --> APP["Serveurs applicatifs<br/>SEPA, transactions"]
-        VPN --> DB[("Bases de données<br/>historique financier")]
-        VPN --> INT["CRM, GED, scoring"]
+    AG -->|"35 SSL VPN tunnels<br/>outdated, no MFA"| VPN
+    subgraph HQ["Headquarters — central IS (no SIEM)"]
+        VPN["VPN concentrator"] --> APP["Application servers<br/>SEPA, transactions"]
+        VPN --> DB[("Databases<br/>financial history")]
+        VPN --> INT["CRM, document management, scoring"]
     end
 ```
 
-Le transit inter-agences passe uniquement par le siège, mais sans segmentation : un poste compromis en agence atteint le SI central.
+Traffic between branches only goes through headquarters, but without segmentation: one compromised branch workstation reaches the central IS.
 
-## Principales vulnérabilités identifiées
+## Main vulnerabilities
 
-- VPN SSL **obsolète**, sans MFA → risque de vol d'identifiants / credential stuffing
-- Absence de **SIEM** centralisé → faible capacité de détection et de corrélation
-- Pas d'**EDR** sur les postes → persistance silencieuse possible
-- Logs locaux **incomplets** → investigation post-incident difficile
-- Pas de segmentation réseau agences / siège → propagation latérale d'un ransomware
-
----
+- Outdated SSL VPN without MFA → credential theft / credential stuffing
+- No centralized **SIEM** → weak detection and correlation
+- No **EDR** on workstations → silent persistence possible
+- **Incomplete** local logs → hard post-incident investigation
+- No network segmentation between branches and HQ → lateral ransomware spread
